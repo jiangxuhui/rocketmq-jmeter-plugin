@@ -1,0 +1,40 @@
+FROM registry.cn-beijing.aliyuncs.com/jxh_ns/openjdk:8u102-jdk
+MAINTAINER jiangxuhui
+
+ARG JMETER_VERSION=5.6.3
+# 自定义环境变量
+ENV TZ=Asia/Shanghai
+
+# 设置本地系统时间和时区
+RUN ln -sf /usr/share/zoneinfo/${TZ} /etc/localtime && echo ${TZ} > /etc/timezone
+
+RUN mkdir -p /jmeter/scripts
+
+COPY apache-jmeter-${JMETER_VERSION}.tgz .
+
+RUN tar -zxvf apache-jmeter-${JMETER_VERSION}.tgz --strip-components=1 -C /jmeter
+
+RUN rm -rf apache-jmeter-${JMETER_VERSION}.tgz
+
+COPY /scripts/*.jmx /jmeter/scripts
+
+# 此jar为代码编译后生产的rocketmq-jmeter-plugin.jar
+COPY /target/*.jar /jmeter/lib/ext
+
+WORKDIR /jmeter/scripts
+
+ENV JMETER_HOME=/jmeter
+
+ENV JMETER_PATH=${JMETER_HOME}/bin:${PATH}
+
+ENV PATH=${JMETER_HOME}/bin:${PATH}
+RUN chmod -R 777 /jmeter/bin
+RUN chmod -R 777 /jmeter/scripts
+RUN chmod -R 777 /jmeter/lib/ext
+
+EXPOSE 1099 50000
+
+ENTRYPOINT $JMETER_HOME/bin/jmeter-server \
+-Dserver.rmi.localport=50000 \
+-Dserver_port=1099 \
+-Jserver.rmi.ssl.disable=true

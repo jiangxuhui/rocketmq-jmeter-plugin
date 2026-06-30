@@ -1,0 +1,53 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: jmeter-plugin-slaves
+  namespace: default
+  labels:
+    jmeter_mode: jmeter-plugin-slaves
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      jmeter_mode: jmeter-plugin-slaves
+  template:
+    metadata:
+      labels:
+        jmeter_mode: jmeter-plugin-slaves
+    spec:
+      containers:
+        - name: jmslave
+          image: 'registry.cn-beijing.aliyuncs.com/jxh_ns/rocketmq-jmeter-plugin-slave:v1.01'
+          ports:
+            - containerPort: 1099
+              protocol: TCP
+            - containerPort: 50000
+              protocol: TCP
+          resources:
+            limits:
+              cpu: '3'
+              memory: 4Gi
+            requests:
+              cpu: '1'
+              memory: 1Gi
+          imagePullPolicy: Always
+      restartPolicy: Always
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jmeter-slaves-svc
+  namespace: default
+  labels:
+    jmeter_mode: slave
+spec:
+  clusterIP: None
+  selector:
+    jmeter_mode: jmeter-plugin-slaves
+  ports:
+    - port: 1099
+      name: first
+      targetPort: 1099
+    - port: 50000
+      name: second
+      targetPort: 5000

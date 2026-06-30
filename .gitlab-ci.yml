@@ -1,0 +1,26 @@
+# 打包jmeter-plugin插件
+stages:
+  - build
+variables:
+  VERSION_CLIENT: v1.01
+  VERSION_PLUGIN: v1.01
+
+build-client:
+  stage: build
+  tags:
+    - develop
+  script:
+    # 编译打包jar
+    - mvn clean package -Dmaven.test.skip=true
+    - sleep 3
+    # 打包普通rocketmq客户端镜像
+    - sudo podman build -t registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-java-client:${VERSION_CLIENT} -f Dockerfile-debug-simplified
+    - sudo podman push registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-java-client:${VERSION_CLIENT} --tls-verify=false
+    - sleep 2
+    # 打包jmeter压测master镜像
+    - sudo podman build -t registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-jmeter-plugin-master:${VERSION_PLUGIN} -f Dockerfile-plugin-master
+    - sudo podman push registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-jmeter-plugin-master:${VERSION_PLUGIN} --tls-verify=false
+    - sleep 2
+    # 打包jmeter压测slave镜像
+    - sudo podman build -t registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-jmeter-plugin-slave:${VERSION_PLUGIN} -f Dockerfile-plugin-slave
+    - sudo podman push registry.cn-beijing.aliyuncs.com/jxh_nsrocketmq-jmeter-plugin-slave:${VERSION_PLUGIN} --tls-verify=false

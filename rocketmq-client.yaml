@@ -1,0 +1,20 @@
+kind: Deployment
+apiVersion: apps/v1
+metadata:
+  name: rocketmq-java-client
+  namespace: default
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rocketmq-java-client
+  template:
+    metadata:
+      labels:
+        app: rocketmq-java-client
+    spec:
+      containers:
+        - name: client
+          image: 'registry.cn-beijing.aliyuncs.com/jxh_ns/rocketmq-java-client:v1.01'
+          imagePullPolicy: Always
+      restartPolicy: Always
